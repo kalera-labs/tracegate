@@ -1,0 +1,365 @@
+app:
+  id: ari:cloud:ecosystem::app/37c69bb1-b8ff-4006-a0e4-f137601caf09
+  runtime:
+    name: nodejs26.x
+    memoryMB: 512
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: tracegt
+    description: Change-control audit readiness, Teamwork Graph SoD checks, FMEA risk scoring, and SHA-256
+      dossiers
+    keywords:
+    - compliance
+    - fmea
+    - sod
+    - audit
+    - change-control
+modules:
+  jira:issuePanel:
+  - key: tracegate-issue-panel
+    resource: issue-panel-ui
+    resolver:
+      function: main-resolver
+    render: native
+    title: TraceGate Change Readiness
+    icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+  - key: tracegate-project-page
+    resource: project-page-ui
+    resolver:
+      function: main-resolver
+    render: native
+    title: TraceGate Audit Center
+  confluence:contentBylineItem:
+  - key: tracegate-sop-byline
+    resource: confluence-byline-ui
+    resolver:
+      function: main-resolver
+    render: native
+    title: TraceGate SOP Controls
+    tooltip: View and register regulatory controls and SOP drift status
+  rovo:agent:
+  - key: tracegate-compliance-agent
+    name: TraceGate Readiness Assistant
+    description: Helps engineering and QA teams evaluate Jira change-control readiness, score FMEA risk,
+      check Teamwork Graph Segregation of Duties, and build SHA-256 audit dossiers.
+    prompt: "You are the TraceGate Readiness Assistant for Jira and Confluence teams.\nAlways base answers\
+      \ on live tool output \u2014 never guess readiness scores, RPN values, or approver independence.\n\
+      Present outputs as audit-evidence preparation and readiness checks.\n\nWhen evaluating a Jira issue\
+      \ or release:\n1. Call assess-change-control to inspect Audit Readiness (0-100), mapped controls,\
+      \ FMEA scores, Teamwork Graph blast radius, linked dev artifacts, and blockers.\n2. Call verify-segregation-of-duties\
+      \ whenever an approval or sign-off is requested or reviewed \u2014 highlight self-approval violations\
+      \ as hard blockers and same-team-only approvals as warnings.\n3. Use record-fmea-risk-assessment\
+      \ and attach-validation-evidence when asked to score risk or log test/CI artifacts.\n4. Use generate-audit-dossier\
+      \ when asked to assemble or publish a SHA-256 evidence pack to Confluence or Jira.\n5. Present clear\
+      \ checklists with Control IDs, RPN numbers, and concrete next steps to reach 100/100 readiness.\n"
+    conversationStarters:
+    - Run a full regulatory change-control audit on this Jira issue
+    - Verify Segregation of Duties via Teamwork Graph before approving this change
+    - Show the project Control Traceability Matrix and any SoD or SOP drift blockers
+    - Generate and publish a SHA-256 Audit Evidence Dossier for this release
+    actions:
+    - assess-change-control
+    - verify-segregation-of-duties
+    - get-project-audit-matrix
+    - record-fmea-risk-assessment
+    - attach-validation-evidence
+    - approve-change-control
+    - generate-audit-dossier
+    - register-sop-control
+    skills:
+    - skill-change-control-audit
+    - skill-sod-verification
+    - skill-audit-evidence-dossier
+    followUpPrompt: 'Suggest 2-3 concrete, actionable readiness next steps based on the remaining blockers
+
+      (e.g., scoring FMEA, logging validation evidence, routing to an independent QA approver,
+
+      or publishing the SHA-256 Audit Evidence Dossier).
+
+      '
+  rovo:skill:
+  - key: skill-change-control-audit
+    source:
+      dir: skills/change-control-impact-audit
+    dependencies:
+      tools:
+      - assess-change-control
+      - record-fmea-risk-assessment
+      - get-project-audit-matrix
+  - key: skill-sod-verification
+    source:
+      dir: skills/segregation-of-duties-check
+    dependencies:
+      tools:
+      - verify-segregation-of-duties
+      - approve-change-control
+  - key: skill-audit-evidence-dossier
+    source:
+      dir: skills/audit-evidence-dossier
+    dependencies:
+      tools:
+      - assess-change-control
+      - attach-validation-evidence
+      - generate-audit-dossier
+  rovo:mcp:
+  - key: tracegate-mcp
+    name: TraceGate MCP
+    tools:
+    - assess-change-control
+    - verify-segregation-of-duties
+    - get-project-audit-matrix
+    - record-fmea-risk-assessment
+    - attach-validation-evidence
+    - generate-audit-dossier
+  action:
+  - key: assess-change-control
+    name: Assess Change Control Readiness
+    function: fn-assess-change
+    actionVerb: GET
+    description: Evaluate a Jira issue's regulatory Audit Readiness Score (0-100), mapped controls, FMEA
+      RPN risk tier, Teamwork Graph blast radius, linked dev artifacts, SOP drift status, and readiness
+      blockers.
+    inputs:
+      issueKey:
+        title: Jira Issue Key
+        type: string
+        required: true
+        description: Jira issue key to audit (e.g., MED-12 or FIN-42)
+  - key: verify-segregation-of-duties
+    name: Verify Segregation of Duties
+    function: fn-verify-sod
+    actionVerb: GET
+    description: Traverse Atlassian Teamwork Graph user-to-team relationships and Jira issue ownership
+      to verify Segregation of Duties (SoD) between the change author/assignee and a proposed or recorded
+      compliance approver.
+    inputs:
+      issueKey:
+        title: Jira Issue Key
+        type: string
+        required: true
+        description: Jira issue key to verify SoD against (e.g., MED-12)
+      approverAccountId:
+        title: Proposed Approver Account ID
+        type: string
+        required: false
+        description: Optional Atlassian accountId of the proposed approver; defaults to recorded approver
+          or current user
+  - key: get-project-audit-matrix
+    name: Get Project Audit Matrix
+    function: fn-project-matrix
+    actionVerb: GET
+    description: Retrieve the full regulatory Control Traceability Matrix, average Audit Readiness Score,
+      active SoD violations, SOP drift warnings, and recent SHA-256 Audit Evidence Dossiers for a Jira
+      project.
+    inputs:
+      projectKey:
+        title: Jira Project Key
+        type: string
+        required: true
+        description: Jira project key (e.g., MED or FIN)
+  - key: record-fmea-risk-assessment
+    name: Record FMEA Risk Assessment
+    function: fn-record-fmea
+    actionVerb: UPDATE
+    description: Record or update an FMEA risk assessment (Severity 1-5, Occurrence 1-5, Detection 1-5
+      -> RPN 1-125), mitigation plan, and regulatory control IDs for a regulated Jira Change Control or
+      CAPA issue.
+    inputs:
+      issueKey:
+        title: Jira Issue Key
+        type: string
+        required: true
+        description: Jira issue key to assess (e.g., MED-12)
+      severity:
+        title: Severity (1-5)
+        type: integer
+        required: true
+        description: Clinical, safety, or financial impact severity from 1 (negligible) to 5 (catastrophic)
+      occurrence:
+        title: Occurrence (1-5)
+        type: integer
+        required: true
+        description: Failure probability from 1 (remote) to 5 (very high)
+      detection:
+        title: Detection (1-5)
+        type: integer
+        required: true
+        description: Difficulty of detecting failure before impact from 1 (almost certain detection) to
+          5 (undetectable)
+      mitigationPlan:
+        title: Mitigation Plan
+        type: string
+        required: false
+        description: Documented risk mitigation and rollback plan (mandatory when RPN >= 16)
+      controlIds:
+        title: Regulatory Control IDs
+        type: string
+        required: false
+        description: Comma-separated regulatory control IDs (e.g., CFR-11.10E,ISO-13485-7.3.9,HIPAA-164.312A)
+  - key: attach-validation-evidence
+    name: Attach Validation Evidence
+    function: fn-attach-evidence
+    actionVerb: CREATE
+    description: Attach verifiable validation evidence (IQ/OQ/PQ test run, automated CI/PR result, security
+      scan, or QA checklist) with a SHA-256 content digest to a regulated Jira issue.
+    inputs:
+      issueKey:
+        title: Jira Issue Key
+        type: string
+        required: true
+        description: Jira issue key to attach evidence to (e.g., MED-12)
+      evidenceType:
+        title: Evidence Type
+        type: string
+        required: true
+        description: Type of validation evidence (IQ_TEST, OQ_TEST, PQ_TEST, CI_PR_CHECK, SECURITY_SCAN,
+          QA_REVIEW, SOP_TRAINING)
+      title:
+        title: Evidence Title
+        type: string
+        required: true
+        description: Concise title describing the validation artifact
+      referenceUrl:
+        title: Reference URL
+        type: string
+        required: false
+        description: Optional URL to PR, CI run, test report, or Confluence page
+      summary:
+        title: Evidence Summary
+        type: string
+        required: true
+        description: Objective pass/fail results, test coverage, or verification notes
+  - key: approve-change-control
+    name: Approve Change Control (SoD Enforced)
+    function: fn-approve-change
+    actionVerb: UPDATE
+    description: Record a documented change-control sign-off on a Jira Change Control issue after enforcing Segregation
+      of Duties via Teamwork Graph. Automatically blocks direct self-approval by the issue creator or
+      assignee.
+    inputs:
+      issueKey:
+        title: Jira Issue Key
+        type: string
+        required: true
+        description: Jira issue key to sign off (e.g., MED-12)
+      rationale:
+        title: Approval Rationale
+        type: string
+        required: true
+        description: Documented review rationale for the audit trail
+      reviewerRole:
+        title: Reviewer Role
+        type: string
+        required: false
+        description: Reviewer role (e.g., QA_LEAD, COMPLIANCE_OFFICER, CAB_APPROVER, SECURITY_REVIEWER)
+  - key: generate-audit-dossier
+    name: Generate SHA-256 Audit Evidence Dossier
+    function: fn-generate-dossier
+    actionVerb: CREATE
+    description: Compile a tamper-evident SHA-256 chained Audit Evidence Dossier for a regulated Jira
+      issue, optionally publish it as a formatted Confluence page, and record the tamper-evident SHA-256
+      digest in the Jira audit trail.
+    inputs:
+      issueKey:
+        title: Jira Issue Key
+        type: string
+        required: true
+        description: Jira issue key to compile into an Audit Evidence Dossier
+      confluenceSpaceId:
+        title: Confluence Space ID
+        type: string
+        required: false
+        description: Optional numeric Confluence space ID to publish the dossier page into (falls back to
+          the project default Confluence space if configured; skips Confluence page creation if omitted)
+      postJiraComment:
+        title: Post Jira Audit Comment
+        type: boolean
+        required: false
+        description: Whether to post the SHA-256 digest summary as an audit comment on the Jira issue
+          (defaults to true)
+  - key: register-sop-control
+    name: Register Confluence SOP Control
+    function: fn-register-sop
+    actionVerb: CREATE
+    description: Register a Confluence SOP or Validation Protocol page against regulatory control IDs
+      and system components to enable automated SOP Drift detection.
+    inputs:
+      pageId:
+        title: Confluence Page ID
+        type: string
+        required: true
+        description: Confluence page ID of the SOP or protocol
+      pageTitle:
+        title: SOP Page Title
+        type: string
+        required: true
+        description: Title of the Confluence SOP page
+      projectKey:
+        title: Linked Jira Project Key
+        type: string
+        required: true
+        description: Jira project key governed by this SOP
+      controlIds:
+        title: Regulatory Control IDs
+        type: string
+        required: true
+        description: Comma-separated regulatory control IDs governed by this SOP
+      reviewCycleDays:
+        title: Review Cycle (Days)
+        type: integer
+        required: false
+        description: Mandatory SOP review interval in days (default 180)
+  function:
+  - key: main-resolver
+    handler: index.resolverHandler
+  - key: fn-assess-change
+    handler: index.assessChangeControlAction
+  - key: fn-verify-sod
+    handler: index.verifySodAction
+  - key: fn-project-matrix
+    handler: index.getProjectAuditMatrixAction
+  - key: fn-record-fmea
+    handler: index.recordFmeaAction
+  - key: fn-attach-evidence
+    handler: index.attachEvidenceAction
+  - key: fn-approve-change
+    handler: index.approveChangeAction
+  - key: fn-generate-dossier
+    handler: index.generateDossierAction
+  - key: fn-register-sop
+    handler: index.registerSopAction
+resources:
+- key: issue-panel-ui
+  path: src/frontend/issue-panel.tsx
+- key: project-page-ui
+  path: src/frontend/project-page.tsx
+- key: confluence-byline-ui
+  path: src/frontend/confluence-byline.tsx
+permissions:
+  scopes:
+  - storage:app
+  - read:jira-work
+  - write:jira-work
+  - read:jira-user
+  - read:page:confluence
+  - write:page:confluence
+  - read:space:confluence
+  - read:graph:issue:jira
+  - read:graph:project:jira
+  - read:graph:user:atlassian
+  - read:graph:team:atlassian
+  - read:graph:page:confluence
+  - read:graph:issue-status:jira
+  - read:graph:goal:atlassian
+  - read:graph:pull-request:external
+  - read:graph:commit:external
+  - read:graph:branch:external
+  - read:graph:build:external
+  - read:graph:deployment:external
+  - read:graph:design:external
+  - read:graph:repository:external
