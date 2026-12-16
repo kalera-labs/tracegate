@@ -19,7 +19,7 @@ Use this skill whenever a user asks whether someone can approve a regulated chan
    - `VERIFIED_INDEPENDENT` -> Independent person (distinct from creator, current assignee, and changelog assignees), plus independent organizational team(s) when Teamwork Graph team edges are available.
 
 ## Step 2: Enforce Sign-Off Policy
-- Only invoke `approve-change-control` when the user explicitly requests to record **their own** sign-off AND `verify-segregation-of-duties` does not report `SELF_APPROVAL_VIOLATION`.
+- Never invoke `approve-change-control` proactively during a read-only audit or SoD check. Only invoke it when the signed-in human reviewer explicitly requests to record **their own** sign-off AND `verify-segregation-of-duties` does not report `SELF_APPROVAL_VIOLATION` (Rovo then prompts the user to confirm the `UPDATE` action in the UI before execution).
 - Note: `approve-change-control` always evaluates against the **invoking user's** Atlassian account ID server-side; an agent cannot approve on someone else's behalf.
 - Include an objective `rationale` referencing the controls and validation evidence reviewed, plus an optional `reviewerRole` (e.g., `QA_LEAD`, `CAB_APPROVER`, `SECURITY_REVIEWER`).
 

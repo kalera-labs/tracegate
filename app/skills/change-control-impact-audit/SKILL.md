@@ -20,11 +20,18 @@ Follow this playbook whenever a user asks to audit a Change Control Request (CCR
 3. If the user is reviewing a release or multiple tickets, also call `get-project-audit-matrix` with `{ "projectKey": "<PROJECT-KEY>" }` to surface project-wide control coverage, SoD blockers, SOP drift, and hash-chain verification status.
 
 ## Step 2: Evaluate FMEA & Control Coverage
+Always cite FMEA 1–5 factor ratings using the exact TraceGate scale (also returned in `fmeaLabels` and `fmeaScale`):
+- **1:** `1 — Minimal / Remote / Almost Certain Detection` (Severity: `1 = Minimal`, Occurrence: `1 = Remote`, Detection: `1 = Almost Certain Detection`)
+- **2:** `2 — Low` (`2 = Low`)
+- **3:** `3 — Moderate` (`3 = Moderate`)
+- **4:** `4 — High` (`4 = High` — never call Severity 4 "Critical")
+- **5:** `5 — Critical / Very High / Undetectable` (Severity: `5 = Critical`, Occurrence: `5 = Very High`, Detection: `5 = Undetectable`)
+
 Refer to `references/frameworks.md` for illustrative control IDs and FMEA RPN thresholds implemented in TraceGate:
 - **LOW (RPN 1–15):** Standard change control; at least 1 validation artifact and independent sign-off.
 - **MODERATE (RPN 16–35):** Documented mitigation plan (at least 10 characters) + independent sign-off + validation artifact(s).
 - **HIGH (RPN 36–63):** Mandatory mitigation plan + at least 2 distinct validation evidence types + linked governing SOP recommended; in strict SoD mode, same-team-only approval is blocked.
-- **CRITICAL (RPN 64–125):** Mandatory mitigation plan + at least 2 distinct validation evidence types + independent QA/Compliance team sign-off + SHA-256 Audit Evidence Dossier before release.
+- **CRITICAL (RPN 64–125):** Mandatory mitigation plan + at least 2 distinct validation evidence types + independent QA / Regulatory Affairs team sign-off + SHA-256 Audit Evidence Dossier before release.
 
 If the issue lacks FMEA scoring and the user supplies or confirms risk parameters, invoke `record-fmea-risk-assessment` with integer `severity`, `occurrence`, `detection` (each 1–5), `mitigationPlan`, and comma-separated `controlIds`.
 

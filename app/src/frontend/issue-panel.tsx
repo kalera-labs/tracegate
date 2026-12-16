@@ -48,8 +48,12 @@ import {
   FMEA_RATING_OPTIONS,
   formatEvidenceType,
   formatIsoDate,
+  formatLiveRpnLabel,
+  formatRpnLabel,
+  isValidRpn,
   REVIEWER_ROLE_OPTIONS,
   riskTierPresentation,
+  rpnLozengeAppearance,
   shortDigest,
   sodPresentation,
   subtleCardStyle,
@@ -235,7 +239,7 @@ const IssuePanelApp = () => {
       setFeedback({
         tone: 'error',
         title: 'Rationale Required',
-        message: 'Enter a brief formal review rationale (at least 5 characters) for the compliance audit log.',
+        message: 'Enter a brief formal review rationale (at least 5 characters) for the change-control audit log.',
       });
       return;
     }
@@ -260,7 +264,7 @@ const IssuePanelApp = () => {
         setApprovalRationale('');
         setFeedback({
           tone: 'success',
-          title: 'Compliance Sign-Off Recorded',
+          title: 'Change-Control Sign-Off Recorded',
           message: `Approved under role ${reviewerRole}. SoD status: ${res.assessment.sod.status}. Readiness Score: ${res.assessment.readinessScore}/100.`,
         });
       }
@@ -437,7 +441,7 @@ const IssuePanelApp = () => {
         key: 'score',
         content: (
           <Inline space="space.100" alignBlock="center">
-            <Badge appearance={d.readinessScore >= 85 ? 'added' : 'important'}>{d.readinessScore}</Badge>
+            <Badge appearance={d.readinessScore >= 85 ? 'added' : 'important'} max={false}>{d.readinessScore}</Badge>
             <Lozenge appearance={verdictPresentation(d.verdict).appearance}>
               {verdictPresentation(d.verdict).label}
             </Lozenge>
@@ -504,11 +508,11 @@ const IssuePanelApp = () => {
               <Text size="small" color="color.text.subtlest">
                 FMEA RISK
               </Text>
-              {assessment.fmea && fmeaUi ? (
+              {assessment.fmea && isValidRpn(assessment.fmea.rpn) && fmeaUi ? (
                 <Inline space="space.075" alignBlock="center">
-                  <Badge appearance={assessment.fmea.rpn >= 36 ? 'important' : 'primary'}>
-                    RPN {assessment.fmea.rpn}
-                  </Badge>
+                  <Lozenge appearance={rpnLozengeAppearance(assessment.fmea.rpn)}>
+                    {formatRpnLabel(assessment.fmea.rpn)}
+                  </Lozenge>
                   <Lozenge appearance={fmeaUi.appearance}>{fmeaUi.label}</Lozenge>
                 </Inline>
               ) : (
@@ -556,7 +560,7 @@ const IssuePanelApp = () => {
       {assessment.blockers.length > 0 ? (
         <SectionMessage
           appearance="error"
-          title={`${assessment.blockers.length} Compliance Blocker${assessment.blockers.length === 1 ? '' : 's'} Must Be Resolved`}
+          title={`${assessment.blockers.length} Readiness Blocker${assessment.blockers.length === 1 ? '' : 's'} Must Be Resolved`}
         >
           <Stack space="space.050">
             {assessment.blockers.map((blocker, idx) => (
@@ -738,9 +742,9 @@ const IssuePanelApp = () => {
                       2. FMEA Risk Priority Calculator (S × O × D)
                     </Heading>
                     <Inline space="space.100" alignBlock="center">
-                      <Badge appearance={previewRpn >= 36 ? 'important' : 'primary'}>
-                        Live RPN: {previewRpn}
-                      </Badge>
+                      <Lozenge appearance={rpnLozengeAppearance(previewRpn)}>
+                        {formatLiveRpnLabel(previewRpn)}
+                      </Lozenge>
                       <Lozenge appearance={previewTierUi.appearance}>{previewTierUi.label}</Lozenge>
                     </Inline>
                   </Inline>
@@ -900,7 +904,7 @@ const IssuePanelApp = () => {
           </Box>
         </TabPanel>
 
-        {/* TAB 4: SOD & COMPLIANCE SIGN-OFF */}
+        {/* TAB 4: SOD & CHANGE-CONTROL SIGN-OFF */}
         <TabPanel>
           <Box paddingBlockStart="space.200">
             <Stack space="space.200">
@@ -977,7 +981,7 @@ const IssuePanelApp = () => {
               <Box xcss={cardStyle}>
                 <Stack space="space.150">
                   <Heading as="h4" size="xsmall">
-                    Record SoD-Enforced Compliance Sign-Off
+                    Record SoD-Enforced Change-Control Sign-Off
                   </Heading>
                   <Text size="small" color="color.text.subtle">
                     TraceGate checks Jira issue creator, current assignee, and full assignee changelog history before recording sign-off. Direct or historical self-approval is automatically blocked.
@@ -995,7 +999,7 @@ const IssuePanelApp = () => {
                       }}
                     />
 
-                    <Label labelFor="sod-rationale">Formal Compliance Review Rationale</Label>
+                    <Label labelFor="sod-rationale">Formal Change-Control Review Rationale</Label>
                     <TextArea
                       id="sod-rationale"
                       minimumRows={3}

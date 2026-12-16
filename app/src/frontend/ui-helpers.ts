@@ -1,4 +1,21 @@
 import { xcss } from '@forge/react';
+import {
+  FMEA_RATING_OPTIONS,
+  formatLiveRpnLabel,
+  formatReadinessScoreLabel,
+  formatRpnLabel,
+  isValidRpn,
+  rpnLozengeAppearance,
+} from '../domain/fmea-scale';
+
+export {
+  FMEA_RATING_OPTIONS,
+  formatLiveRpnLabel,
+  formatReadinessScoreLabel,
+  formatRpnLabel,
+  isValidRpn,
+  rpnLozengeAppearance,
+};
 import type {
   ChangeControlAssessment,
   ControlMatrixRow,
@@ -50,19 +67,12 @@ export const EVIDENCE_TYPE_OPTIONS: Array<{ label: string; value: EvidenceType }
 
 export const REVIEWER_ROLE_OPTIONS: Array<{ label: string; value: string }> = [
   { label: 'QA Lead (Independent Quality Assurance)', value: 'QA_LEAD' },
-  { label: 'Compliance Officer (Regulatory Affairs)', value: 'COMPLIANCE_OFFICER' },
+  { label: 'Regulatory Affairs Officer', value: 'REGULATORY_AFFAIRS' },
   { label: 'CAB Approver (Change Advisory Board)', value: 'CAB_APPROVER' },
   { label: 'Security Reviewer (AppSec / InfoSec)', value: 'SECURITY_REVIEWER' },
   { label: 'Clinical Safety Officer', value: 'CLINICAL_SAFETY_OFFICER' },
 ];
 
-export const FMEA_RATING_OPTIONS: Array<{ label: string; value: number }> = [
-  { label: '1 — Minimal / Remote / Almost Certain Detection', value: 1 },
-  { label: '2 — Low', value: 2 },
-  { label: '3 — Moderate', value: 3 },
-  { label: '4 — High', value: 4 },
-  { label: '5 — Critical / Very High / Undetectable', value: 5 },
-];
 
 export function formatEvidenceType(type: EvidenceType): string {
   return EVIDENCE_TYPE_OPTIONS.find((opt) => opt.value === type)?.label ?? type;

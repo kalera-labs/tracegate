@@ -3,6 +3,7 @@
 // Actions return plain objects; failures return { ok: false, error } so the agent can explain them.
 import type { ServiceFactory } from '../resolvers/index';
 import { actorFrom, publicError } from '../resolvers/index';
+import { describeFmeaLabels, FMEA_SCALE_REFERENCE } from '../domain/fmea-scale';
 
 export interface ActionPayload {
   context?: { cloudId?: string; accountId?: string; [k: string]: unknown };
@@ -63,7 +64,14 @@ export function buildActions(makeService: ServiceFactory) {
   return {
     assessChangeControlAction: run('assess', async (svc, p) => {
       const { assessment, profile, dossiers, chainVerification } = await svc.getIssueAssessment({ issueKey: String(p.issueKey ?? '') });
-      return { assessment, profileName: profile.name, dossierCount: dossiers.length, chainVerification };
+      return {
+        assessment,
+        profileName: profile.name,
+        dossierCount: dossiers.length,
+        chainVerification,
+        fmeaLabels: describeFmeaLabels(assessment.fmea),
+        fmeaScale: FMEA_SCALE_REFERENCE,
+      };
     }),
 
     verifySodAction: run('verifySod', async (svc, p, actor) =>
@@ -78,8 +86,8 @@ export function buildActions(makeService: ServiceFactory) {
       return { matrix, projectConfig };
     }),
 
-    recordFmeaAction: run('recordFmea', async (svc, p, actor) =>
-      svc.saveIssueControlsAndFmea(
+    recordFmeaAction: run('recordFmea', async (svc, p, actor) => {
+      const res = await svc.saveIssueControlsAndFmea(
         {
           issueKey: String(p.issueKey ?? ''),
           controlIds: splitList(p.controlIds),
@@ -89,8 +97,13 @@ export function buildActions(makeService: ServiceFactory) {
           mitigationPlan: String(p.mitigationPlan ?? ''),
         },
         actor
-      )
-    ),
+      );
+      return {
+        ...res,
+        fmeaLabels: describeFmeaLabels(res.assessment?.fmea),
+        fmeaScale: FMEA_SCALE_REFERENCE,
+      };
+    }),
 
     attachEvidenceAction: run('attachEvidence', async (svc, p, actor) =>
       svc.attachValidationEvidence(
@@ -110,7 +123,7 @@ export function buildActions(makeService: ServiceFactory) {
       const res = await svc.approveChangeControl(
         {
           issueKey: String(p.issueKey ?? ''),
-          reviewerRole: optStr(p.reviewerRole) ?? 'Compliance Reviewer',
+          reviewerRole: optStr(p.reviewerRole) ?? 'Independent Reviewer',
           rationale: String(p.rationale ?? ''),
         },
         actor

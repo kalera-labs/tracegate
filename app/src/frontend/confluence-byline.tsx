@@ -276,7 +276,7 @@ const ConfluenceBylineApp = () => {
               Governed Regulatory Controls ({selectedControlIds.length} selected)
             </Text>
             <Text size="small" color="color.text.subtle">
-              Match the Jira project&apos;s active compliance profile (Healthcare/MedTech: FDA/ISO/HIPAA; Financial Services: SOX/PCI-DSS/DORA).
+              Match the Jira project&apos;s active readiness profile (Healthcare/MedTech: FDA/ISO/HIPAA; Financial Services: SOX/PCI-DSS/DORA).
             </Text>
             {controlsByFramework.map(([framework, controls]) => (
               <Box key={framework} xcss={subtleCardStyle}>

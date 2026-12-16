@@ -18,7 +18,7 @@
 1. Open the **Unassessed** demo issue. Find the **TraceGate Change Readiness** panel.
 2. Map one or two controls and enter FMEA scores S=4, O=3, D=3. Expected: RPN 36 → **HIGH**.
 3. Save without a mitigation plan. Expected: the score shows the missing-mitigation gap. Add a plan of at least 10 characters and save again. Expected: the FMEA pillar goes up.
-4. Attach a validation evidence item (for example `OQ_TEST`). Expected: the item shows a SHA-256 digest and the evidence pillar goes up.
+4. Attach a validation evidence item (for example `OQ_TEST`). Expected: the item shows a SHA-256 digest and the evidence pillar goes up to 10/20. Because RPN 36 is **HIGH** (`HIGH`/`CRITICAL` changes with RPN ≥ 36 require at least **2 evidence items of distinct types**), attach a second item of a different type (for example `CI_PR_CHECK` or `SECURITY_SCAN`) to reach 20/20 and clear the evidence blocker.
 
 ## 3. Segregation of duties (2 min)
 1. Create a new issue yourself, then score its FMEA in the panel.

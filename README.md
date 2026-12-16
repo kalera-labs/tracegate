@@ -5,7 +5,7 @@
 TraceGate is an Atlassian Forge app for Jira and Confluence. It helps teams that run regulated changes (MedTech, financial services) prepare audit evidence while they work:
 
 - **Audit Readiness Score (0–100)**: five deterministic pillars for each Jira issue (control mapping, FMEA risk, segregation of duties, SOP/CAPA traceability, validation evidence).
-- **FMEA risk scoring**: Severity × Occurrence × Detection = RPN (1–125), with a LOW / MODERATE / HIGH / CRITICAL tier. A mitigation plan is required when RPN ≥ 16.
+- **FMEA risk scoring**: Severity × Occurrence × Detection = RPN (1–125), with a LOW / MODERATE / HIGH / CRITICAL tier. A mitigation plan is required when RPN ≥ 16, and HIGH/CRITICAL changes (RPN ≥ 36) require at least 2 validation evidence items of distinct types (or linked dev artifacts) for full evidence readiness.
 - **Segregation-of-duties (SoD) check**: the approver must not be the creator, the current assignee, or anyone who held the issue earlier according to the Jira changelog. When Teamwork Graph team data is available, an approver who shares only the author's team gets a warning. If strict mode is on, that warning blocks HIGH/CRITICAL changes.
 - **SoD-enforced sign-off**: self-approval is refused server-side, and the UI does not just hide the button.
 - **Hash-chained evidence dossiers**: every dossier is a canonical JSON payload hashed with SHA-256 and linked to the previous dossier's digest. **Verify Integrity** recomputes every digest and checks every link. A dossier can also be published as a Confluence page and/or posted as a Jira comment.

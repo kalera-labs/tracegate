@@ -13,7 +13,7 @@ app:
     description: Change-control audit readiness, Teamwork Graph SoD checks, FMEA risk scoring, and SHA-256
       dossiers
     keywords:
-    - compliance
+    - audit-readiness
     - fmea
     - sod
     - audit
@@ -56,7 +56,11 @@ modules:
       \ as hard blockers and same-team-only approvals as warnings.\n3. Use record-fmea-risk-assessment\
       \ and attach-validation-evidence when asked to score risk or log test/CI artifacts.\n4. Use generate-audit-dossier\
       \ when asked to assemble or publish a SHA-256 evidence pack to Confluence or Jira.\n5. Present clear\
-      \ checklists with Control IDs, RPN numbers, and concrete next steps to reach 100/100 readiness.\n"
+      \ checklists with Control IDs, RPN numbers, and concrete next steps to reach 100/100 readiness.\n6.\
+      \ When citing FMEA 1-5 ratings, always use the exact TraceGate scale from fmeaLabels/fmeaScale\
+      \ (Severity: 1 = Minimal, 2 = Low, 3 = Moderate, 4 = High, 5 = Critical; never call 4 Critical).\n7.\
+      \ Never invoke approve-change-control proactively during an audit; only run it when the signed-in\
+      \ reviewer explicitly asks to record their own sign-off.\n"
     conversationStarters:
     - Run a full regulatory change-control audit on this Jira issue
     - Verify Segregation of Duties via Teamwork Graph before approving this change
@@ -136,7 +140,7 @@ modules:
     actionVerb: GET
     description: Traverse Atlassian Teamwork Graph user-to-team relationships and Jira issue ownership
       to verify Segregation of Duties (SoD) between the change author/assignee and a proposed or recorded
-      compliance approver.
+      change-control approver.
     inputs:
       issueKey:
         title: Jira Issue Key
@@ -179,18 +183,17 @@ modules:
         title: Severity (1-5)
         type: integer
         required: true
-        description: Clinical, safety, or financial impact severity from 1 (negligible) to 5 (catastrophic)
+        description: 'Clinical, safety, or financial impact severity: 1 = Minimal, 2 = Low, 3 = Moderate, 4 = High, 5 = Critical'
       occurrence:
         title: Occurrence (1-5)
         type: integer
         required: true
-        description: Failure probability from 1 (remote) to 5 (very high)
+        description: 'Failure probability: 1 = Remote, 2 = Low, 3 = Moderate, 4 = High, 5 = Very High'
       detection:
         title: Detection (1-5)
         type: integer
         required: true
-        description: Difficulty of detecting failure before impact from 1 (almost certain detection) to
-          5 (undetectable)
+        description: 'Difficulty of detecting failure before impact: 1 = Almost Certain Detection, 2 = Low, 3 = Moderate, 4 = High, 5 = Undetectable'
       mitigationPlan:
         title: Mitigation Plan
         type: string
@@ -256,7 +259,7 @@ modules:
         title: Reviewer Role
         type: string
         required: false
-        description: Reviewer role (e.g., QA_LEAD, COMPLIANCE_OFFICER, CAB_APPROVER, SECURITY_REVIEWER)
+        description: Reviewer role (e.g., QA_LEAD, CAB_APPROVER, SECURITY_REVIEWER, CLINICAL_SAFETY_OFFICER)
   - key: generate-audit-dossier
     name: Generate SHA-256 Audit Evidence Dossier
     function: fn-generate-dossier

@@ -265,8 +265,19 @@ export class TraceGateService {
     return { issueKey: issue.key, sod, twgSource: twgContext.source };
   }
 
+  private async resolveActorDisplayName(actor: Actor): Promise<string> {
+    if (actor.displayName?.trim()) return actor.displayName.trim();
+    try {
+      const user = await this.d.jira.getUser(actor.accountId);
+      if (user.displayName?.trim()) return user.displayName.trim();
+    } catch {
+      // Fall back to accountId if Jira user lookup fails or lacks permission.
+    }
+    return actor.accountId;
+  }
+
   /**
-   * Compliance sign-off. The approver is always the calling user (never taken
+   * Change-control sign-off. The approver is always the calling user (never taken
    * from the request). SoD is checked against the prospective approver before
    * anything is stored.
    */
@@ -281,14 +292,7 @@ export class TraceGateService {
       approverAccountId: actor.accountId,
     });
 
-    let displayName = actor.displayName;
-    if (!displayName) {
-      try {
-        displayName = (await this.d.jira.getUser(actor.accountId)).displayName;
-      } catch {
-        displayName = actor.accountId;
-      }
-    }
+    const displayName = await this.resolveActorDisplayName(actor);
 
     const sod = evaluateSegregationOfDuties({
       issue,
@@ -341,10 +345,11 @@ export class TraceGateService {
     // NOTE: KVS has no compare-and-set here; two concurrent generations can fork the
     // chain. verifyDossierChain will then flag the second one, so it is detectable, not silent.
     const previousDigest = chain.length ? chain[chain.length - 1].sha256Digest : GENESIS_DIGEST;
+    const generatedBy = await this.resolveActorDisplayName(actor);
     const built = buildAuditDossier({
       assessment,
       previousDigest,
-      generatedBy: actor.accountId,
+      generatedBy,
       generatedAt: this.now().toISOString(),
     });
     const dossier = { ...built.dossier };

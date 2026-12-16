@@ -35,7 +35,7 @@ export const INDUSTRY_PROFILES: Record<IndustryProfileId, IndustryProfile> = {
         clause: '§11.50',
         title: 'Electronic Signature Manifestation',
         description:
-          'Signed electronic records must capture printed signer identity, timestamp, and compliance meaning of approval.',
+          'Signed electronic records must capture printed signer identity, timestamp, and documented meaning of approval.',
         industry: 'MEDTECH_HEALTHCARE',
         requiresIndependentSod: true,
         minimumEvidenceCount: 1,
@@ -209,7 +209,7 @@ export const INDUSTRY_PROFILES: Record<IndustryProfileId, IndustryProfile> = {
         clause: 'SOP-GOV-1',
         title: 'Runbook & SOP Alignment',
         description:
-          'Ensure operational runbooks and compliance SOPs in Confluence are updated alongside production changes.',
+          'Ensure operational runbooks and regulated SOPs in Confluence are updated alongside production changes.',
         industry: 'FINANCIAL_SERVICES',
         requiresIndependentSod: false,
         minimumEvidenceCount: 1,
@@ -255,7 +255,7 @@ export function resolveControls(
         framework: getIndustryProfile(profileId).frameworks[0] ?? 'Custom Control',
         clause: 'Custom',
         title: `Custom Regulatory Control (${normalized})`,
-        description: 'Organization-defined compliance control mapped to this change request.',
+        description: 'Organization-defined governance control mapped to this change request.',
         industry: profileId,
         requiresIndependentSod: true,
         minimumEvidenceCount: 1,

@@ -117,7 +117,7 @@ export function evaluateSegregationOfDuties(params: {
       independentTeams: [],
       summary: 'No formal readiness approver recorded yet.',
       recommendation:
-        'Route this Change Control to an independent QA, Compliance, or CAB reviewer who is neither the creator, current assignee, nor a historical implementer.',
+        'Route this Change Control to an independent QA, Regulatory Affairs, or CAB reviewer who is neither the creator, current assignee, nor a historical implementer.',
     };
   }
 
@@ -139,7 +139,7 @@ export function evaluateSegregationOfDuties(params: {
       independentTeams: [],
       summary: `HARD BLOCKER: Proposed/recorded approver (${approverDisplayName ?? approverAccountId}) is the issue ${roleConflict}. Direct self-approval violates Segregation of Duties controls (e.g., SOX 404 ITGC-CM2, FDA 21 CFR Part 11 §11.10(g)).`,
       recommendation:
-        'Reassign approval to an independent QA, Security, or Compliance reviewer who has not authored or implemented this issue.',
+        'Reassign approval to an independent QA, Security, or Regulatory Affairs reviewer who has not authored or implemented this issue.',
     };
   }
 
@@ -157,8 +157,8 @@ export function evaluateSegregationOfDuties(params: {
       independentTeams: [],
       summary: `Approver (${approverDisplayName ?? approverAccountId}) is a different individual, but Atlassian Teamwork Graph shows they only belong to the same team(s) as the author (${sharedTeams.map((t) => t.name).join(', ')}).`,
       recommendation: isHighRisk
-        ? 'High/Critical FMEA risk detected: obtain secondary sign-off from an independent QA or Compliance team.'
-        : 'Consider adding an independent QA or Compliance team reviewer to strengthen audit evidence.',
+        ? 'High/Critical FMEA risk detected: obtain secondary sign-off from an independent QA or Regulatory Affairs team.'
+        : 'Consider adding an independent QA or Regulatory Affairs team reviewer to strengthen audit evidence.',
     };
   }
 

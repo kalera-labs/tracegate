@@ -40,8 +40,12 @@ import {
   coveragePresentation,
   extractTargetChecked,
   formatIsoDate,
+  formatReadinessScoreLabel,
+  formatRpnLabel,
+  isValidRpn,
   kpiCardStyle,
   riskTierPresentation,
+  rpnLozengeAppearance,
   shortDigest,
   sodPresentation,
   subtleCardStyle,
@@ -115,7 +119,7 @@ const ProjectPageApp = () => {
       await loadCenter();
       setFeedback({
         tone: 'success',
-        title: 'Project Compliance Configuration Updated',
+        title: 'Project Readiness Configuration Updated',
         message: `Switched ${projectKey} regulatory preset to ${selectedProfile} (Strict SoD: ${strictSodEnabled ? 'ON' : 'OFF'}).`,
       });
     } catch (err) {
@@ -323,9 +327,9 @@ const ProjectPageApp = () => {
           content: (
             <Stack space="space.050">
               <Inline space="space.075" alignBlock="center">
-                <Badge appearance={item.readinessScore >= 85 ? 'added' : 'important'}>
-                  {item.readinessScore}/100
-                </Badge>
+                <Lozenge appearance={item.readinessScore >= 85 ? 'success' : 'removed'}>
+                  {formatReadinessScoreLabel(item.readinessScore)}
+                </Lozenge>
                 <Lozenge appearance={vUi.appearance}>{vUi.label}</Lozenge>
               </Inline>
               <ProgressBar
@@ -339,9 +343,11 @@ const ProjectPageApp = () => {
         {
           key: 'fmea',
           content:
-            item.rpn !== undefined && rUi ? (
+            isValidRpn(item.rpn) && rUi ? (
               <Inline space="space.075" alignBlock="center">
-                <Badge appearance={item.rpn >= 36 ? 'important' : 'primary'}>RPN {item.rpn}</Badge>
+                <Lozenge appearance={rpnLozengeAppearance(item.rpn)}>
+                  {formatRpnLabel(item.rpn)}
+                </Lozenge>
                 <Lozenge appearance={rUi.appearance}>{item.riskTier}</Lozenge>
               </Inline>
             ) : (
@@ -355,7 +361,7 @@ const ProjectPageApp = () => {
         {
           key: 'blockers',
           content: (
-            <Badge appearance={item.blockerCount > 0 ? 'important' : 'added'}>
+            <Badge appearance={item.blockerCount > 0 ? 'important' : 'added'} max={false}>
               {item.blockerCount}
             </Badge>
           ),
@@ -382,7 +388,7 @@ const ProjectPageApp = () => {
         key: 'verdict',
         content: (
           <Inline space="space.075" alignBlock="center">
-            <Badge appearance={d.readinessScore >= 85 ? 'added' : 'important'}>{d.readinessScore}</Badge>
+            <Badge appearance={d.readinessScore >= 85 ? 'added' : 'important'} max={false}>{d.readinessScore}</Badge>
             <Lozenge appearance={verdictPresentation(d.verdict).appearance}>
               {verdictPresentation(d.verdict).label}
             </Lozenge>
