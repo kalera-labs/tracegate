@@ -4,7 +4,7 @@
 
 **Source & MCP Skills:** `https://github.com/kalera-labs/tracegate`
 
-**You need:** a Jira Cloud site where you are a project admin. Confluence is optional and only used for dossier publishing and the SOP byline. Use a **company-managed or team-managed test project** you don't mind adding demo issues to.
+**You need:** site administrator access on a single Atlassian Cloud site that has both Jira and Confluence. The production link installs TraceGate on both products. You can run the core demo in Jira without publishing a dossier to Confluence; publishing is optional. Use a **company-managed or team-managed Jira test project** you don't mind adding demo issues to.
 
 ## 1. Install & seed (2 min)
 1. Open the install link above and install TraceGate on your site. Approve the requested scopes.
